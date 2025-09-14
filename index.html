@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>RRWeb 工具套件 - 录制与回放工具</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- 动态背景元素 -->
+  <div class="gradient-carousel"></div>
+  
+  <div class="container">
+    <!-- 导航栏 -->
+    <nav class="navbar">
+      <div class="logo">
+        🎬 RRWeb 工具套件
+      </div>
+      <div class="nav-controls">
+        <div class="theme-selector">
+          <select id="theme-selector" class="theme-dropdown">
+            <option value="auto">🌓 自动</option>
+            <option value="light">☀️ 明亮</option>
+            <option value="dark">🌙 暗黑</option>
+          </select>
+        </div>
+        <div class="nav-links">
+          <a href="index.html" class="nav-btn active">播放器</a>
+          <a href="compressor.html" class="nav-btn">文本编解码</a>
+          <a href="recorder.html" class="nav-btn">录制工具</a>
+        </div>
+      </div>
+    </nav>
+
+    <!-- GitHub Banner -->
+    <a href="https://github.com/rrweb-io/rrweb" target="_blank" class="github-banner">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
+      </svg>
+      GitHub
+    </a>
+
+    <!-- 播放器页面 -->
+    <div class="page-content">
+      <div class="info-box">
+          <h3>🎯 播放器说明</h3>
+          <p>功能完整的回放播放器，支持进度条、倍速、全屏等视频播放器功能。</p>
+          <ul>
+            <li><strong>播放控制：</strong> 播放/暂停、重新开始、快进/快退</li>
+            <li><strong>进度控制：</strong> 可拖拽进度条或点击跳转到指定位置</li>
+            <li><strong>倍速播放：</strong> 支持 0.25x 到 4x 的倍速播放</li>
+            <li><strong>智能解压：</strong> 自动识别和解压缩 UTF-16 压缩的文本数据</li>
+            <li><strong>全屏模式：</strong> 支持全屏观看，更好的沉浸体验</li>
+            <li><strong>键盘快捷键：</strong> 空格(播放/暂停), ←→(快进/快退), F(全屏), ↑↓(调速)</li>
+          </ul>
+        </div>
+
+        <div class="player-section">
+          <div class="control-panel">
+            <h2>📁 加载会话数据</h2>
+            
+            <label for="fileInput">选择本地 RRWeb 事件 JSON 文件：</label>
+            <input type="file" id="fileInput" accept=".json,.txt" />
+            
+            <div class="compression-options">
+              <input type="checkbox" id="autoDetectCompression" checked>
+              <label for="autoDetectCompression" style="margin: 0;">智能识别压缩格式（推荐）</label>
+            </div>
+            
+            <div class="control-buttons">
+              <button id="loadFileButton" class="success-btn">📂 加载文件到文本框</button>
+            </div>
+            
+            <label for="sessionData">RRWeb 事件 JSON 数组：</label>
+            <textarea id="sessionData" placeholder='[{"type":2,"data":{"node":{"type":0,"childNodes":[{"type":2,"tagName":"html","attributes":{},"childNodes":[{"type":2,"tagName":"head","attributes":{},"childNodes":[]},{"type":2,"tagName":"body","attributes":{},"childNodes":[{"type":3,"textContent":"Hello, world!","id":3}]}],"id":2},"initialOffset":0},"timestamp":1678886400000}]'></textarea>
+            
+            <div class="control-buttons">
+              <button id="loadButton" class="success-btn">🎬 加载并播放</button>
+            </div>
+            
+            <div id="player-status" class="status" style="display: none;"></div>
+          </div>
+
+          <div class="replay-container">
+            <h2>🎥 回放窗口</h2>
+            <div id="replay-wrapper">
+              <div id="replay"></div>
+              <!-- 播放器控制栏 -->
+              <div class="player-controls" id="player-controls">
+                <div class="controls-row">
+                  <div class="progress-container" id="progress-container">
+                    <div class="progress-bar" id="progress-bar"></div>
+                    <div class="progress-handle" id="progress-handle"></div>
+                  </div>
+                </div>
+                <div class="controls-row">
+                  <button class="control-btn primary" id="play-pause-btn" title="播放/暂停">▶</button>
+                  <button class="control-btn" id="restart-btn" title="重新开始">⏮</button>
+                  <button class="control-btn" id="skip-backward-btn" title="后退10秒">⏪</button>
+                  <button class="control-btn" id="skip-forward-btn" title="前进10秒">⏩</button>
+                  <div class="time-display" id="time-display">00:00 / 00:00</div>
+                  <select class="speed-control" id="speed-control">
+                    <option value="0.25">0.25x</option>
+                    <option value="0.5">0.5x</option>
+                    <option value="1" selected>1x</option>
+                    <option value="1.25">1.25x</option>
+                    <option value="1.5">1.5x</option>
+                    <option value="2">2x</option>
+                    <option value="4">4x</option>
+                  </select>
+                  <button class="control-btn" id="fullscreen-btn" title="全屏">⛶</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部信息 -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-info">
+        <h4>🎬 RRWeb 工具套件</h4>
+        <p>基于 RRWeb 的网页录制与回放工具集合，支持高效的会话数据处理</p>
+      </div>
+      <div class="footer-links">
+        <div class="link-group">
+          <h5>工具</h5>
+          <a href="index.html">播放器</a>
+          <a href="compressor.html">文本编解码</a>
+          <a href="recorder.html">录制工具</a>
+        </div>
+        <div class="link-group">
+          <h5>资源</h5>
+          <a href="https://github.com/rrweb-io/rrweb" target="_blank">RRWeb GitHub</a>
+          <a href="https://rrweb.io/" target="_blank">官方文档</a>
+          <a href="https://github.com/rrweb-io/rrweb/blob/master/docs/recipes/index.zh_CN.md" target="_blank">API 参考</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2024 RRWeb Tools | 使用 RRWeb 技术构建 | <span class="theme-indicator">🌓</span></p>
+    </div>
+  </footer>
+
+  <!-- 包含必要的库 -->
+  <script src="https://cdn.jsdelivr.net/npm/rrweb@2.0.0-alpha.14/dist/rrweb.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.4.4/libs/lz-string.min.js"></script>
+  
+  <!-- 引入播放器JS -->
+  <script src="js/player.js"></script>
+  
+  <!-- 主题切换脚本 -->
+  <script>
+    // 主题管理器
+    class ThemeManager {
+      constructor() {
+        this.currentTheme = localStorage.getItem('theme') || 'auto';
+        this.themeSelector = document.getElementById('theme-selector');
+        this.themeIndicator = document.querySelector('.theme-indicator');
+        this.init();
+      }
+      
+      init() {
+        console.log('初始化主题管理器，当前主题:', this.currentTheme);
+        this.applyTheme(this.currentTheme);
+        this.themeSelector.value = this.currentTheme;
+        this.themeSelector.addEventListener('change', (e) => {
+          console.log('主题切换到:', e.target.value);
+          this.setTheme(e.target.value);
+        });
+        this.updateIndicator();
+        
+        // 监听系统主题变化
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+          console.log('系统主题变化:', e.matches ? 'dark' : 'light');
+          if (this.currentTheme === 'auto') {
+            this.applyTheme('auto');
+            this.updateIndicator();
+          }
+        });
+        
+        console.log('主题管理器初始化完成');
+      }
+      
+      setTheme(theme) {
+        console.log('设置主题:', theme);
+        this.currentTheme = theme;
+        localStorage.setItem('theme', theme);
+        this.applyTheme(theme);
+        this.updateIndicator();
+      }
+      
+      applyTheme(theme) {
+        const root = document.documentElement;
+        console.log('应用主题:', theme);
+        
+        if (theme === 'auto') {
+          root.removeAttribute('data-theme');
+        } else {
+          root.setAttribute('data-theme', theme);
+        }
+        
+        // 添加一个临时的视觉提示
+        document.body.style.transition = 'all 0.5s ease';
+        setTimeout(() => {
+          document.body.style.transition = '';
+        }, 500);
+      }
+      
+      updateIndicator() {
+        const isDark = this.currentTheme === 'dark' || 
+          (this.currentTheme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        
+        if (this.themeIndicator) {
+          this.themeIndicator.textContent = isDark ? '🌙' : '☀️';
+        }
+        
+        console.log('更新主题指示器:', isDark ? '🌙 暗黑' : '☀️ 明亮');
+      }
+      
+      getCurrentTheme() {
+        if (this.currentTheme === 'auto') {
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        return this.currentTheme;
+      }
+    }
+    
+    // 直接初始化播放器和主题管理器
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('DOM 加载完成，初始化主题管理器...');
+      window.themeManager = new ThemeManager();
+      
+      // 添加主题切换的键盘快捷键 (Ctrl+Shift+T)
+      document.addEventListener('keydown', (e) => {
+        if (e.ctrlKey && e.shiftKey && e.key === 'T') {
+          const themes = ['auto', 'light', 'dark'];
+          const currentIndex = themes.indexOf(window.themeManager.currentTheme);
+          const nextTheme = themes[(currentIndex + 1) % themes.length];
+          window.themeManager.setTheme(nextTheme);
+          document.getElementById('theme-selector').value = nextTheme;
+        }
+      });
+      
+      if (typeof initPlayer === 'function') {
+        initPlayer();
+      }
+    });
+  </script>
+</body>
+</html>
